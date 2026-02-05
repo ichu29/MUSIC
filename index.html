@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto-Instrumental Player</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#1e1e2f,#3a3a6a);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 50px 20px;
+  }
+  h1 {
+    margin-bottom: 30px;
+    text-align: center;
+  }
+  .song-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: 500px;
+  }
+  .song-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #2a2a50;
+    padding: 15px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .song-item:hover {
+    background: #444488;
+  }
+  .song-item.active {
+    background: #5a5aa0;
+  }
+  button.play-btn {
+    background: #3a3a6a;
+    color: #fff;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button.play-btn:hover {
+    background: #5a5aa0;
+  }
+  audio {
+    margin-top: 30px;
+    width: 100%;
+    max-width: 500px;
+  }
+  .current-song {
+    margin-top: 20px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<h1>Auto-Instrumental Player</h1>
+
+<div class="song-list" id="songList">
+  <div class="song-item" data-normal="1.mp3" data-instrumental="1.mp3">
+    <span>Song 1</span>
+    <button class="play-btn">Play</button>
+  </div>
+  <div class="song-item" data-normal="2.mp3" data-instrumental="2.mp3">
+    <span>Song 2</span>
+    <button class="play-btn">Play</button>
+  </div>
+  <div class="song-item" data-normal="3.mp3" data-instrumental="3.mp3">
+    <span>Song 3</span>
+    <button class="play-btn">Play</button>
+  </div>
+</div>
+
+<div class="current-song" id="currentSong">No song playing</div>
+
+<audio id="player" controls></audio>
+
+<script>
+const player = document.getElementById('player');
+const songList = document.getElementById('songList');
+const currentSong = document.getElementById('currentSong');
+let currentItem = null;
+
+// Function to play instrumental
+function playInstrumental(item) {
+    const instrumentalFile = item.dataset.instrumental;
+
+    // Stop previous song and remove highlight
+    if(currentItem && currentItem !== item) {
+        currentItem.classList.remove('active');
+    }
+
+    // Toggle play/pause
+    if(player.src.includes(instrumentalFile) && !player.paused) {
+        player.pause();
+        currentItem = null;
+        item.classList.remove('active');
+        currentSong.textContent = 'No song playing';
+    } else {
+        player.src = instrumentalFile;
+        player.play();
+        currentItem = item;
+        item.classList.add('active');
+        currentSong.textContent = 'Playing: ' + item.querySelector('span').textContent + ' (Instrumental)';
+    }
+}
+
+// Click handler
+songList.addEventListener('click', function(e) {
+    const item = e.target.closest('.song-item');
+    if(!item) return;
+    playInstrumental(item);
+});
+
+// Reset highlight when song ends
+player.addEventListener('ended', () => {
+    if(currentItem) {
+        currentItem.classList.remove('active');
+        currentItem = null;
+        currentSong.textContent = 'No song playing';
+    }
+});
+</script>
+
+</body>
+</html>
